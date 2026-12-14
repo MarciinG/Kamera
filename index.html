@@ -29,8 +29,9 @@ h2{font-size:24px;margin:6px 0 2px;line-height:1.15}
 .row span{flex:1;min-width:0}.row b{display:block}.row small{display:block;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row em{font-style:normal;font-weight:800;font-size:20px}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;color:var(--mut);margin:-4px 0 4px}
-.pic{position:relative;border-radius:12px;overflow:hidden;background:var(--panel);margin:0 0 12px;line-height:0}
-.pic img{width:100%;display:block}
+.pic{border-radius:12px;overflow:hidden;background:var(--panel);margin:0 0 12px;line-height:0;text-align:center}
+.pic .pw{position:relative;display:inline-block;max-width:100%;overflow:hidden}
+.pic img{display:block;max-width:100%;max-height:60vh;width:auto;height:auto}
 .pic .hl{position:absolute;border:3px solid var(--acc);box-shadow:0 0 0 2000px rgba(0,0,0,.45);border-radius:4px}
 .it{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
 .it .top{display:flex;align-items:center;gap:10px}
@@ -77,6 +78,21 @@ h2{font-size:24px;margin:6px 0 2px;line-height:1.15}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;max-width:92vw;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #toast.err{background:var(--red)}
 #toast[hidden]{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;scrollbar-width:none}
+.chips button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:600}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mine{border:2px solid var(--acc);border-radius:16px;padding:10px 10px 2px;margin:0 0 14px;background:#fffbea}
+.mine p{margin:0 0 6px;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.grp{margin:16px 0 6px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.it .sn{margin:6px 0 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.snl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.snl label{display:flex!important;align-items:center;gap:6px;margin:0!important;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)!important;font:15px ui-monospace,monospace!important}
+.snl input{width:20px!important;min-height:20px!important;height:20px}
+.inv .ir{display:grid;grid-template-columns:1fr 70px 96px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.inv .ir input{min-height:46px;text-align:center;font-weight:700;font-size:18px}
+.lci{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:15px}
+.lci a{color:inherit;font-weight:700}
+.kk{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:700}
 .off{background:#fde8e8;color:#8a1c20;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:15px}
 </style>
 </head>
@@ -99,7 +115,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)?n:0};
 const key=s=>String(s||'').trim().toLowerCase();
-const TYPES={kuweta:['Kuweta','#2563eb'],karton:['Karton','#b26b1f'],pojemnik:['Pojemnik','#0e9384'],inne:['Inne','#6b7280']};
+const TYPES={kuweta:['Kuweta','#2563eb'],karton:['Karton','#b26b1f'],pojemnik:['Pojemnik','#0e9384'],inne:['Inne','#6b7280'],auto:['Samochód','#7c3aed'],podw:['Podwykonawca','#db2777']};
 const T=t=>TYPES[t]||TYPES.inne;
 let D={shelves:{},boxes:{},prods:{}},route={v:'home'},q='',offline=false,user=localStorage.getItem('mgz-user')||'';
 const M=$('#main');
@@ -126,7 +142,7 @@ function rcall(q){return new Promise((res,rej)=>{
   const cb='mgz'+(++jn)+'_'+Date.now().toString(36),sc=document.createElement('script');let done=false,loaded=false;
   const end=()=>{done=true;clearTimeout(t);delete window[cb];sc.remove()};
   window[cb]=j=>{if(done)return;end();j&&j.ok?res(j.w):rej(new Error(j&&j.blad||'Błąd'))};
-  sc.onload=()=>{loaded=true;setTimeout(()=>{if(!done){end();rej(new Error('Skrypt Google nie zwrócił danych. Wdróż nową wersję skryptu (Kod.gs 2.6.2 → Wdróż → Zarządzaj wdrożeniami → ołówek → Nowa wersja) i sprawdź „Kto ma dostęp: Każdy”.'))}},300)};
+  sc.onload=()=>{loaded=true;setTimeout(()=>{if(!done){end();rej(new Error('Skrypt Google nie zwrócił danych. Wdróż nową wersję skryptu (Kod.gs 2.7.0 → Wdróż → Zarządzaj wdrożeniami → ołówek → Nowa wersja) i sprawdź „Kto ma dostęp: Każdy”.'))}},300)};
   sc.onerror=()=>{if(!done){end();rej(new Error('Nie mogę połączyć się ze skryptem Google (internet albo adres skryptu).'))}};
   const t=setTimeout(()=>{if(!done){end();rej(new Error('Skrypt Google nie odpowiada (przekroczony czas).'))}},45000);
   sc.src=R.s+'?'+new URLSearchParams(Object.assign({k:R.k,cb},q));document.head.appendChild(sc)})}
@@ -159,13 +175,23 @@ async function op(o){
 const imgCache={};
 function hydrate(){M.querySelectorAll('img[data-img]').forEach(im=>{const id=im.dataset.img;im.removeAttribute('data-img');
   (imgCache[id]=imgCache[id]||API.img(id).catch(()=>'')).then(u=>{if(u)im.src=u;else im.remove()})})}
-const boxName=b=>b.label||T(b.type)[0];
-const shelfName=b=>(D.shelves[b.shelf]||{}).name||'Regał';
-const place=b=>shelfName(b)+' › '+boxName(b);
+const shOf=b=>D.shelves[b.shelf]||{};
+const kindB=b=>{const k=shOf(b).kind;return k==='auto'||k==='podw'?k:'mag'};
+const isLocB=b=>kindB(b)!=='mag';
+const boxName=b=>isLocB(b)?(shOf(b).name||T(kindB(b))[0]):b.label||T(b.type)[0];
+const shelfName=b=>isLocB(b)?T(kindB(b))[0]+(shOf(b).person?' · '+shOf(b).person:''):shOf(b).name||'Regał';
+const place=b=>isLocB(b)?boxName(b):shelfName(b)+' › '+boxName(b);
+const fmtD=t=>t?new Date(t).toLocaleDateString('pl-PL'):'';
+const days=t=>t?Math.max(0,Math.floor((Date.now()-t)/864e5)):0;
+const mineCar=()=>user?Object.values(D.boxes).filter(b=>kindB(b)==='auto'&&key(shOf(b).person)===key(user)):[];
 const live=()=>Object.values(D.boxes).filter(b=>D.shelves[b.shelf]);
 const its=b=>(b.items||[]).map((x,i)=>({...x,k:x.k||('L'+i)})).filter(x=>String(x.n||'').trim());
 const prodOf=n=>Object.values(D.prods).find(p=>key(p.n)===key(n));
-const total=n=>live().reduce((s,b)=>s+its(b).filter(i=>key(i.n)===key(n)).reduce((a,i)=>a+num(i.q),0),0);
+const total=(n,k)=>live().filter(b=>!k||kindB(b)===k).reduce((s,b)=>s+its(b).filter(i=>key(i.n)===key(n)).reduce((a,i)=>a+num(i.q),0),0);
+/* numery seryjne: ile trzeba zaznaczyć przy n sztukach */
+const snRange=(it,n)=>{const L=(it.sn||[]).length;return [Math.max(0,L-(num(it.q)-n)),Math.min(n,L)]};
+const snHTML=(it,n)=>{if(!(it.sn||[]).length)return '';const [a,b]=snRange(it,n);return `<label>Numery seryjne – zaznacz ${a===b?a:a+'–'+b}${a===0?' (opcjonalnie)':''}</label><div class="snl">${it.sn.map(s=>`<label><input type="checkbox" value="${esc(s)}"> ${esc(s)}</label>`).join('')}</div>`};
+function snGet(root,it,n){const c=[...root.querySelectorAll('.snl input:checked')].map(x=>x.value);if(!(it.sn||[]).length)return [];const [a,b]=snRange(it,n);if(c.length<a||c.length>b){toast(a===b?'Zaznacz '+a+' nr seryjne':'Zaznacz od '+a+' do '+b+' nr seryjnych',true);return null}return c}
 
 /* ---------- widoki ---------- */
 function render(){
@@ -176,7 +202,7 @@ function render(){
 }
 function rowBox(b,extra){const n=its(b).reduce((s,i)=>s+num(i.q),0);return `<button class="row" data-b="${esc(b.id)}" style="--c:${T(b.type)[1]}"><i></i><span><b>${esc(boxName(b))}</b><small>${esc(shelfName(b))}${extra?' · '+esc(extra):''}</small></span><em>${extra?'':n}</em></button>`}
 function renderHome(){
-  const k=key(q);let h=first?'<p class="empty">Wczytywanie…</p>':offline?`<p class="off">${R?'Brak połączenia z Dyskiem Google. '+esc(lastErr)+'</p><div class="card" style="font-size:15px;line-height:1.45"><b>Sprawdź:</b><ol style="margin:6px 0 0;padding-left:20px"><li>Internet w telefonie.</li><li>Skrypt na script.google.com: podmieniony Kod.gs w wersji 2.6.2 i <b>Wdróż → Zarządzaj wdrożeniami → ołówek → Nowa wersja → Wdróż</b>.</li><li>We wdrożeniu „Kto ma dostęp”: <b>Każdy</b> (nie „Każdy w firmie” – wtedy Google wymaga logowania i ta strona nie może się połączyć).</li></ol><p class="muted" style="margin:8px 0 0;font-size:13px;overflow-wrap:anywhere">Test na komputerze (okno incognito): <a href="'+esc(R.s)+'?api=sprawdz&amp;k=test" target="_blank" rel="noopener">'+esc(R.s)+'?api=sprawdz&amp;k=test</a> – powinno pokazać {"ok":true,"w":false}.</p></div><p>':G?'Brak połączenia z Dyskiem Google. Sprawdź internet w telefonie.':'Brak połączenia z komputerem. Sprawdź, czy telefon jest w tej samej sieci Wi-Fi, a Magazyn na komputerze jest włączony.'}</p>`:'';
+  const k=key(q);let h=first?'<p class="empty">Wczytywanie…</p>':offline?`<p class="off">${R?'Brak połączenia z Dyskiem Google. '+esc(lastErr)+'</p><div class="card" style="font-size:15px;line-height:1.45"><b>Sprawdź:</b><ol style="margin:6px 0 0;padding-left:20px"><li>Internet w telefonie.</li><li>Skrypt na script.google.com: podmieniony Kod.gs w wersji 2.7.0 i <b>Wdróż → Zarządzaj wdrożeniami → ołówek → Nowa wersja → Wdróż</b>.</li><li>We wdrożeniu „Kto ma dostęp”: <b>Każdy</b> (nie „Każdy w firmie” – wtedy Google wymaga logowania i ta strona nie może się połączyć).</li></ol><p class="muted" style="margin:8px 0 0;font-size:13px;overflow-wrap:anywhere">Test na komputerze (okno incognito): <a href="'+esc(R.s)+'?api=sprawdz&amp;k=test" target="_blank" rel="noopener">'+esc(R.s)+'?api=sprawdz&amp;k=test</a> – powinno pokazać {"ok":true,"w":false}.</p></div><p>':G?'Brak połączenia z Dyskiem Google. Sprawdź internet w telefonie.':'Brak połączenia z komputerem. Sprawdź, czy telefon jest w tej samej sieci Wi-Fi, a Magazyn na komputerze jest włączony.'}</p>`:'';
   h+=`<div class="search"><input id="q" value="${esc(q)}" placeholder="Szukaj towaru albo miejsca…" autocomplete="off" enterkeyhint="search"></div><div id="res">`;
   if(k){
     const names=new Map();for(const b of live())for(const i of its(b))if(key(i.n).includes(k)||(prodOf(i.n)||{}).ean===q.trim())names.set(key(i.n),i.n);
@@ -185,28 +211,39 @@ function renderHome(){
     if(boxes.length){h+='<p class="sub">Miejsca</p>'+boxes.slice(0,30).map(b=>rowBox(b)).join('')}
     if(!names.size&&!boxes.length)h+='<p class="empty">Nic nie znaleziono.</p>';
   }else{
-    h+=`<p class="sub">Zeskanuj etykietę z kodem QR na kuwecie albo kod kreskowy towaru – zobaczysz, co tam jest, i od razu pobierzesz lub dołożysz sztuki.</p>`;
-    const sh=Object.values(D.shelves).sort((a,b)=>num(a.ts)-num(b.ts));
-    for(const s of sh){const bs=live().filter(b=>b.shelf===s.id).sort((a,b)=>boxName(a).localeCompare(boxName(b),'pl',{numeric:true}));if(!bs.length)continue;h+=`<details class="card"><summary><b>${esc(s.name||'Regał')}</b> <span class="muted">· ${bs.length} miejsc</span></summary><div style="margin-top:10px">${bs.map(b=>rowBox(b)).join('')}</div></details>`}
+    const mc=mineCar();
+    if(mc.length)h+=`<div class="mine"><p>Twój samochód</p>${mc.map(b=>rowBox(b)).join('')}</div>`;
+    h+=`<p class="sub">Zeskanuj etykietę z kodem QR na kuwecie albo w samochodzie, albo kod kreskowy towaru – zobaczysz, co tam jest, i od razu pobierzesz lub dołożysz sztuki.</p>`;
+    const sh=Object.values(D.shelves).sort((a,b)=>num(a.ts)-num(b.ts)),byName=(a,b)=>boxName(a).localeCompare(boxName(b),'pl',{numeric:true});
+    let reg='';
+    for(const s of sh){if(s.kind==='auto'||s.kind==='podw')continue;const bs=live().filter(b=>b.shelf===s.id).sort(byName);if(!bs.length)continue;reg+=`<details class="card"><summary><b>${esc(s.name||'Regał')}</b> <span class="muted">· ${bs.length} miejsc</span></summary><div style="margin-top:10px">${bs.map(b=>rowBox(b)).join('')}</div></details>`}
+    if(reg)h+='<p class="grp">Magazyn</p>'+reg;
+    for(const [k,l] of [['auto','Samochody'],['podw','Podwykonawcy']]){const bs=live().filter(b=>kindB(b)===k).sort(byName);if(bs.length)h+=`<details class="card"${k==='auto'&&!mc.length?' open':''}><summary><b>${l}</b> <span class="muted">· ${bs.length}</span></summary><div style="margin-top:10px">${bs.map(b=>rowBox(b)).join('')}</div></details>`}
   }
   M.innerHTML=h+'</div>';
   const qi=$('#q');qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;renderHome();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   qi.onkeydown=e=>{if(e.key==='Enter'){qi.blur();handleCode(qi.value)}};
 }
 function renderBox(b){
-  const sh=D.shelves[b.shelf]||{},list=its(b);
-  let h=`<button class="back" data-home>‹ Wróć</button><h2>${esc(boxName(b))}</h2><p class="sub">${esc(shelfName(b))} · ${T(b.type)[0]}${b.note?' · '+esc(b.note):''}</p>`;
-  if(sh.asset)h+=`<div class="pic"><img alt="" data-img="${esc(sh.asset)}"><div class="hl" style="left:${num(b.x)*100}%;top:${num(b.y)*100}%;width:${num(b.w)*100}%;height:${num(b.h)*100}%"></div></div>`;
-  h+=list.length?list.map(it=>{const p=prodOf(it.n)||{},mn=num(p.min),low=mn>0&&total(it.n)<mn;return `<div class="it${low?' low':''}" data-k="${esc(it.k)}"><div class="top">${p.img?`<img alt="" data-img="${esc(p.img)}">`:''}<b>${esc(it.n)}</b><em>${num(it.q)} <small>szt.</small></em></div>${low?`<p class="muted" style="margin:6px 0 0;color:var(--red)">Poniżej minimum (razem ${total(it.n)}, min. ${mn})</p>`:''}
-    <div class="acts"><input type="number" inputmode="numeric" min="1" placeholder="ile" aria-label="Ile sztuk"><button class="take">Pobierz</button><button class="put">Dołóż</button><button class="mv">Przenieś do innego miejsca…</button></div></div>`}).join(''):'<p class="empty">To miejsce jest puste.</p>';
+  const sh=D.shelves[b.shelf]||{},list=its(b),loc=isLocB(b);
+  let h=`<button class="back" data-home>‹ Wróć</button><h2>${esc(boxName(b))}</h2>`;
+  if(loc){h+=`<p class="sub">${T(kindB(b))[0]} · razem ${list.reduce((s,i)=>s+num(i.q),0)} szt.</p>`;
+    if(sh.person||sh.phone||sh.note)h+=`<div class="lci">${sh.person?(kindB(b)==='auto'?'Kierowca: ':'Osoba: ')+'<b>'+esc(sh.person)+'</b>':''}${sh.phone?` · <a href="tel:${esc(String(sh.phone).replace(/[^+\d]/g,''))}">${esc(sh.phone)}</a>`:''}${sh.note?'<br><span class="muted">'+esc(sh.note)+'</span>':''}</div>`}
+  else h+=`<p class="sub">${esc(shelfName(b))} · ${T(b.type)[0]}${b.note?' · '+esc(b.note):''}</p>`;
+  if(!loc&&sh.asset)h+=`<div class="pic"><div class="pw"><img alt="" data-img="${esc(sh.asset)}"><div class="hl" style="left:${num(b.x)*100}%;top:${num(b.y)*100}%;width:${num(b.w)*100}%;height:${num(b.h)*100}%"></div></div></div>`;
+  h+=list.length?list.map(it=>{const p=prodOf(it.n)||{},mn=num(p.min),tm=total(it.n,'mag'),low=!loc&&mn>0&&tm<mn;return `<div class="it${low?' low':''}" data-k="${esc(it.k)}"><div class="top">${p.img?`<img alt="" data-img="${esc(p.img)}">`:''}<b>${esc(it.n)}</b><em>${num(it.q)} <small>szt.</small></em></div>${low?`<p class="muted" style="margin:6px 0 0;color:var(--red)">Poniżej minimum (w magazynie ${tm}, min. ${mn})</p>`:''}${(it.sn||[]).length?`<p class="sn">Nr seryjne: ${it.sn.map(esc).join(', ')}</p>`:''}${loc&&it.od?`<p class="sn">Od ${esc(fmtD(it.od))} (${days(it.od)} dni)</p>`:''}
+    <div class="acts"><input type="number" inputmode="numeric" min="1" placeholder="ile" aria-label="Ile sztuk"><button class="take">${loc?'Zużyto':'Pobierz'}</button><button class="put">Dołóż</button><button class="mv">${loc?'Zwrot do magazynu / przenieś…':'Przenieś / wydaj do auta…'}</button></div></div>`}).join(''):'<p class="empty">'+(loc?'Pusto – nic tu nie ma.':'To miejsce jest puste.')+'</p>';
+  if(loc&&list.length)h+=`<button class="row" id="invB" style="justify-content:center;font-weight:800">Sprawdź stan (inwentaryzacja)</button>`;
   h+=`<div class="add"><b>Dołóż nowy towar</b><input id="nN" list="dl" placeholder="Nazwa towaru" style="margin-top:8px"><datalist id="dl">${[...new Set(live().flatMap(b=>its(b).map(i=>i.n)))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="two"><input id="nQ" type="number" inputmode="numeric" min="1" placeholder="ile"><button id="nOk">Dołóż</button></div></div>`;
   M.innerHTML=h;hydrate();
+  if($('#invB'))$('#invB').onclick=()=>invSheet(b);
   $('#nOk').onclick=async()=>{const n=$('#nN').value.trim(),qq=Math.round(num($('#nQ').value));if(!n)return $('#nN').focus();if(qq<=0)return $('#nQ').focus();
     try{await op({op:'put',b:b.id,n,q:qq});buzz();toast('Dołożono '+qq+' szt. – '+n);$('#nN').value='';$('#nQ').value='';document.activeElement.blur();renderBox(D.boxes[b.id])}catch(e){toast(e.message,true)}};
 }
 function renderProd(n){
   const p=prodOf(n)||{},locs=live().map(b=>({b,q:its(b).filter(i=>key(i.n)===key(n)).reduce((s,i)=>s+num(i.q),0)})).filter(x=>x.q>0).sort((a,b)=>b.q-a.q);
-  M.innerHTML=`<button class="back" data-home>‹ Wróć</button><h2>${esc(n)}</h2><p class="sub">Razem ${total(n)} szt.${num(p.min)?' · minimum '+num(p.min):''}${p.ean?' · EAN '+esc(p.ean):''}</p>`+(locs.length?locs.map(x=>rowBox(x.b)).join(''):'<p class="empty">Brak na półkach.</p>');
+  const ta=total(n,'auto'),tp=total(n,'podw');
+  M.innerHTML=`<button class="back" data-home>‹ Wróć</button><h2>${esc(n)}</h2><p class="sub">Razem ${total(n)} szt.: magazyn ${total(n,'mag')}${ta?' · samochody '+ta:''}${tp?' · podwykonawcy '+tp:''}${num(p.min)?' · minimum '+num(p.min):''}${p.ean?' · EAN '+esc(p.ean):''}</p>`+(locs.length?locs.map(x=>rowBox(x.b)).join(''):'<p class="empty">Brak na półkach.</p>');
   M.querySelectorAll('[data-b]').forEach((el,i)=>el.querySelector('em').textContent=locs[i].q);
 }
 function nav(st){route=st;window.scrollTo(0,0);if(!G)try{history.pushState(st,'')}catch(e){}render()}
@@ -226,11 +263,16 @@ M.addEventListener('click',async e=>{
   if(btn.classList.contains('mv'))return moveSheet(b,it,n);
   if(!btn.classList.contains('take')&&!btn.classList.contains('put'))return;
   if(n<=0){inp.focus();return toast('Wpisz, ile sztuk',true)}
-  const take=btn.classList.contains('take');
+  const take=btn.classList.contains('take'),zu=take&&isLocB(b);
   if(take&&n>num(it.q))return toast('W tym miejscu jest tylko '+num(it.q)+' szt.',true);
-  btn.disabled=true;
-  try{await op({op:take?'take':'put',b:b.id,k:it.k,n:it.n,q:n});buzz();const left=num(its(D.boxes[b.id]).find(x=>x.k===it.k)?.q);toast((take?'Pobrano ':'Dołożono ')+n+' szt. – zostało '+left);document.activeElement.blur();renderBox(D.boxes[b.id])}
-  catch(err){toast(err.message,true);btn.disabled=false}
+  const go=async sn=>{btn.disabled=true;
+    try{await op({op:take?'take':'put',b:b.id,k:it.k,n:it.n,q:n,r:zu?'zu':'',sn});buzz();const left=num(its(D.boxes[b.id]).find(x=>x.k===it.k)?.q);toast((zu?'Zużyto ':take?'Pobrano ':'Dołożono ')+n+' szt. – zostało '+left);document.activeElement.blur();renderBox(D.boxes[b.id])}
+    catch(err){toast(err.message,true);btn.disabled=false}};
+  if(take&&(it.sn||[]).length&&snRange(it,n)[1]>0){
+    openSheet(`<h3>${zu?'Zużyto':'Pobierz'}: ${esc(it.n)}</h3><p class="muted" style="margin:0">${n} szt.</p>${snHTML(it,n)}<div class="btns"><button id="sX">Anuluj</button><button class="ok" id="sOk">${zu?'Zużyto':'Pobierz'}</button></div>`);
+    $('#sX').onclick=closeSheet;$('#sOk').onclick=()=>{const s=snGet($('#sheet'),it,n);if(s===null)return;closeSheet();go(s)};return;
+  }
+  go([]);
 });
 
 /* ---------- przenoszenie ---------- */
@@ -241,23 +283,45 @@ function moveSheet(b,it,n0){
   const have=num(it.q);if(have<=0)return toast('W tym miejscu nie ma tego towaru',true);
   let tgt=null;
   const qIn=x=>its(x).filter(i=>key(i.n)===key(it.n)).reduce((s,i)=>s+num(i.q),0);
-  const all=live().filter(x=>x.id!==b.id).sort((a,c)=>(qIn(c)>0)-(qIn(a)>0)||place(a).localeCompare(place(c),'pl',{numeric:true}));
-  openSheet(`<h3>Przenieś: ${esc(it.n)}</h3><p class="muted" style="margin:0">Z: ${esc(place(b))} (jest ${have} szt.)</p>
+  const sk=kindB(b),ord={mag:0,auto:1,podw:2};let flt=sk==='mag'?'':'mag';
+  const all=live().filter(x=>x.id!==b.id).sort((a,c)=>(qIn(c)>0)-(qIn(a)>0)||ord[kindB(a)]-ord[kindB(c)]||place(a).localeCompare(place(c),'pl',{numeric:true}));
+  openSheet(`<h3>${sk==='mag'?'Przenieś / wydaj':'Zwrot / przenieś'}: ${esc(it.n)}</h3><p class="muted" style="margin:0">Z: ${esc(place(b))} (jest ${have} szt.)</p>
    <label for="mN">Ile sztuk</label><input id="mN" type="number" inputmode="numeric" min="1" max="${have}" value="${Math.min(have,n0>0?n0:have)}">
+   <div id="mSn"></div>
    <label>Dokąd</label><button class="big" id="mScan" style="min-height:54px;font-size:18px">Zeskanuj miejsce docelowe</button>
+   <div class="chips" id="mF">${[['','Wszystko'],['mag','Magazyn'],['auto','Samochody'],['podw','Podwykonawcy']].map(([k,l])=>`<button data-f="${k}" class="${flt===k?'on':''}">${l}</button>`).join('')}</div>
    <input id="mQ" placeholder="…albo wyszukaj miejsce" style="margin-top:8px" autocomplete="off"><div class="list" id="mL"></div>
    <p id="mSel" class="muted" style="margin:8px 0 0">Nie wybrano miejsca.</p>
    <div class="btns"><button id="mX">Anuluj</button><button class="ok" id="mOk" disabled>Przenieś</button></div>`);
-  const list=()=>{const k=key($('#mQ').value);$('#mL').innerHTML=all.filter(x=>!k||key(place(x)).includes(k)).slice(0,40).map(x=>{const h=qIn(x);return `<button class="row${tgt===x.id?' on':''}" data-t="${esc(x.id)}" style="--c:${T(x.type)[1]}"><i></i><span><b>${esc(boxName(x))}</b><small>${esc(shelfName(x))}</small></span>${h?`<em>ma już ${h}</em>`:''}</button>`}).join('')};
-  const choose=id=>{if(id===b.id)return toast('To jest to samo miejsce',true);if(!D.boxes[id])return toast('Nie znaleziono miejsca z tej etykiety',true);tgt=id;$('#mSel').innerHTML='Do: <b>'+esc(place(D.boxes[id]))+'</b>';$('#mOk').disabled=false;list()};
+  const list=()=>{const k=key($('#mQ').value);$('#mL').innerHTML=all.filter(x=>(!flt||kindB(x)===flt||tgt===x.id)&&(!k||key(place(x)+' '+(shOf(x).person||'')).includes(k))).slice(0,60).map(x=>{const h=qIn(x);return `<button class="row${tgt===x.id?' on':''}" data-t="${esc(x.id)}" style="--c:${T(isLocB(x)?kindB(x):x.type)[1]}"><i></i><span><b>${esc(boxName(x))}</b><small>${esc(shelfName(x))}</small></span>${h?`<em>ma już ${h}</em>`:''}</button>`}).join('')||'<p class="muted">Nic nie pasuje.</p>'};
+  const verb=id=>{const dk=kindB(D.boxes[id]);return sk==='mag'&&dk!=='mag'?'Wydaj':sk!=='mag'&&dk==='mag'?'Zwrot':'Przenieś'};
+  const choose=id=>{if(id===b.id)return toast('To jest to samo miejsce',true);if(!D.boxes[id])return toast('Nie znaleziono miejsca z tej etykiety',true);tgt=id;$('#mSel').innerHTML='Do: <b>'+esc(place(D.boxes[id]))+'</b>';$('#mOk').disabled=false;$('#mOk').textContent=verb(id);list()};
+  const snU=()=>{$('#mSn').innerHTML=snHTML(it,Math.max(0,Math.min(have,Math.round(num($('#mN').value)))))};snU();$('#mN').oninput=snU;
+  $('#mF').onclick=e=>{const x=e.target.closest('[data-f]');if(!x)return;flt=x.dataset.f;$('#mF').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));list()};
   list();$('#mQ').oninput=list;
   $('#mL').onclick=e=>{const x=e.target.closest('[data-t]');if(x)choose(x.dataset.t)};
   $('#mScan').onclick=()=>scan(c=>{const m=/^MGZ[:;]([A-Za-z0-9_-]+)$/i.exec(c.trim());if(m)choose(m[1]);else toast('To nie jest etykieta miejsca',true)});
   $('#mX').onclick=closeSheet;
   $('#mOk').onclick=async()=>{const n=Math.round(num($('#mN').value));if(n<=0||n>have)return toast('Wpisz od 1 do '+have+' szt.',true);
+    const sn=snGet($('#sheet'),it,n);if(sn===null)return;const v=verb(tgt);
     $('#mOk').disabled=true;
-    try{await op({op:'move',b:b.id,k:it.k,n:it.n,q:n,to:tgt});buzz();toast('Przeniesiono '+n+' szt. do '+place(D.boxes[tgt]));closeSheet();renderBox(D.boxes[b.id])}
+    try{await op({op:'move',b:b.id,k:it.k,n:it.n,q:n,to:tgt,sn});buzz();toast((v==='Wydaj'?'Wydano ':v==='Zwrot'?'Zwrócono ':'Przeniesiono ')+n+' szt. – '+(v==='Wydaj'?'dla ':'do ')+place(D.boxes[tgt]));closeSheet();renderBox(D.boxes[b.id])}
     catch(e){toast(e.message,true);$('#mOk').disabled=false}};
+}
+
+/* ---------- inwentaryzacja samochodu / podwykonawcy ---------- */
+function invSheet(b){
+  const list=its(b).filter(i=>num(i.q)>0);
+  openSheet(`<h3>Sprawdź stan: ${esc(boxName(b))}</h3><p class="muted" style="margin:0">Policz i wpisz, ile jest naprawdę. Puste pole = zgadza się.</p>
+   <div class="inv">${list.map(i=>`<div class="ir" data-k="${esc(i.k)}"><b>${esc(i.n)}</b><span class="muted">jest ${num(i.q)}</span><input type="number" inputmode="numeric" min="0" placeholder="${num(i.q)}" aria-label="Policzono"></div>`).join('')}</div>
+   <div class="btns"><button id="iX">Anuluj</button><button class="ok" id="iOk">Zapisz</button></div>`);
+  $('#iX').onclick=closeSheet;
+  $('#iOk').onclick=async()=>{
+    const ch=[];$('#sheet').querySelectorAll('.ir').forEach(r=>{const v=r.querySelector('input').value;if(v==='')return;const it=list.find(x=>x.k===r.dataset.k),c=Math.max(0,Math.round(num(v)));if(it&&c!==num(it.q))ch.push({it,d:c-num(it.q)})});
+    if(!ch.length){closeSheet();return toast('Wszystko się zgadza')}
+    $('#iOk').disabled=true;
+    try{for(const x of ch)await op({op:x.d<0?'take':'put',b:b.id,k:x.it.k,n:x.it.n,q:Math.abs(x.d),r:'inw'});buzz();closeSheet();toast('Poprawiono '+ch.length+' poz.');renderBox(D.boxes[b.id])}
+    catch(e){toast(e.message,true);$('#iOk').disabled=false}};
 }
 
 /* ---------- skaner ---------- */
