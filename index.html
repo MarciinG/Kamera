@@ -116,10 +116,13 @@ const R=window.ZDALNIE?(()=>{
   let s='',k='';try{s=localStorage.getItem('mgz-s')||'';k=localStorage.getItem('mgz-k')||''}catch(e){}
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('s')&&h.get('k')){s=h.get('s');k=h.get('k');try{localStorage.setItem('mgz-s',s);localStorage.setItem('mgz-k',k)}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  s=s.replace(/^https:\/\/script\.google\.com\/a\/macros\/[^/]+\/s\//,'https://script.google.com/macros/s/');   // adres firmowy wymaga logowania – zwykły działa dla „Każdy”
   return /^https:\/\/script\.google\.com\/\S+\/exec$/.test(s)&&/^[A-Za-z0-9]{20,}$/.test(k)?{s,k}:null})():null;
-async function rjson(r){const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('Skrypt Google nie odpowiada poprawnie. Sprawdź we wdrożeniu „Kto ma dostęp: Każdy”.')}if(!j.ok)throw new Error(j.blad||'Błąd');return j.w}
-const rget=q=>fetch(R.s+'?'+new URLSearchParams(Object.assign({k:R.k},q)),{cache:'no-store'}).then(rjson);
-const rpost=b=>fetch(R.s,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({k:R.k},b))}).then(rjson);
+let lastErr='';
+const netErr=e=>e instanceof TypeError?new Error('Nie mogę połączyć się ze skryptem Google.'):e;
+async function rjson(r){const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('Skrypt Google odpowiedział stroną zamiast danych – wdróż nową wersję skryptu (2.6 lub nowszą).')}if(!j.ok)throw new Error(j.blad||'Błąd');return j.w}
+const rget=q=>fetch(R.s+'?'+new URLSearchParams(Object.assign({k:R.k},q)),{cache:'no-store'}).catch(e=>{throw netErr(e)}).then(rjson);
+const rpost=b=>fetch(R.s,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({k:R.k},b))}).catch(e=>{throw netErr(e)}).then(rjson);
 const API=R?{
   data:()=>rget({api:'dane'}),
   op:o=>rpost({fn:'operacja',o}),
@@ -136,8 +139,8 @@ const API=R?{
 let loading=false,first=true;
 async function load(){
   if(loading)return;loading=true;
-  try{D=await API.data();offline=false}
-  catch(e){offline=true;if(G||R)toast(e.message,true)}
+  try{D=await API.data();offline=false;lastErr=''}
+  catch(e){offline=true;lastErr=e.message||String(e);if(G||R)toast(lastErr,true)}
   loading=false;first=false;render();
 }
 async function op(o){
@@ -164,7 +167,7 @@ function render(){
 }
 function rowBox(b,extra){const n=its(b).reduce((s,i)=>s+num(i.q),0);return `<button class="row" data-b="${esc(b.id)}" style="--c:${T(b.type)[1]}"><i></i><span><b>${esc(boxName(b))}</b><small>${esc(shelfName(b))}${extra?' · '+esc(extra):''}</small></span><em>${extra?'':n}</em></button>`}
 function renderHome(){
-  const k=key(q);let h=first?'<p class="empty">Wczytywanie…</p>':offline?`<p class="off">${G||R?'Brak połączenia z Dyskiem Google. Sprawdź internet w telefonie.':'Brak połączenia z komputerem. Sprawdź, czy telefon jest w tej samej sieci Wi-Fi, a Magazyn na komputerze jest włączony.'}</p>`:'';
+  const k=key(q);let h=first?'<p class="empty">Wczytywanie…</p>':offline?`<p class="off">${R?'Brak połączenia z Dyskiem Google. '+esc(lastErr)+'</p><div class="card" style="font-size:15px;line-height:1.45"><b>Sprawdź:</b><ol style="margin:6px 0 0;padding-left:20px"><li>Internet w telefonie.</li><li>Skrypt na script.google.com: podmieniony Kod.gs w wersji 2.6 i <b>Wdróż → Zarządzaj wdrożeniami → ołówek → Nowa wersja → Wdróż</b>.</li><li>We wdrożeniu „Kto ma dostęp”: <b>Każdy</b> (nie „Każdy w firmie” – wtedy Google wymaga logowania i ta strona nie może się połączyć).</li></ol><p class="muted" style="margin:8px 0 0;font-size:13px;overflow-wrap:anywhere">Test na komputerze (okno incognito): <a href="'+esc(R.s)+'?api=sprawdz&amp;k=test" target="_blank" rel="noopener">'+esc(R.s)+'?api=sprawdz&amp;k=test</a> – powinno pokazać {"ok":true,"w":false}.</p></div><p>':G?'Brak połączenia z Dyskiem Google. Sprawdź internet w telefonie.':'Brak połączenia z komputerem. Sprawdź, czy telefon jest w tej samej sieci Wi-Fi, a Magazyn na komputerze jest włączony.'}</p>`:'';
   h+=`<div class="search"><input id="q" value="${esc(q)}" placeholder="Szukaj towaru albo miejsca…" autocomplete="off" enterkeyhint="search"></div><div id="res">`;
   if(k){
     const names=new Map();for(const b of live())for(const i of its(b))if(key(i.n).includes(k)||(prodOf(i.n)||{}).ean===q.trim())names.set(key(i.n),i.n);
